@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import ConfiguracaoPublicacaoView from './ConfiguracaoPublicacaoView.vue'
+import SeletorMapaMunicipios from './SeletorMapaMunicipios.vue'
 import {
   limparGold,
   listarMunicipiosPublicacao,
@@ -21,8 +22,13 @@ const MUNICIPIOS = [
   { codIbge: 4100103, nome: 'Abatiá', qtdImoveis: 0, incluirPublicacao: false },
 ]
 
+// SeletorMapaMunicipios tem teste próprio (SeletorMapaMunicipios.test.js); aqui só
+// importa que ele recebe os municípios certos, não o mapa de verdade (Leaflet real
+// chamaria a rede sem mock nenhum).
 function montar() {
-  return mount(ConfiguracaoPublicacaoView, { global: { stubs: { 'router-link': RouterLinkStub } } })
+  return mount(ConfiguracaoPublicacaoView, {
+    global: { stubs: { 'router-link': RouterLinkStub, SeletorMapaMunicipios: true } },
+  })
 }
 
 describe('ConfiguracaoPublicacaoView.vue', () => {
@@ -57,6 +63,37 @@ describe('ConfiguracaoPublicacaoView.vue', () => {
     expect(secoes[0].classes()).toContain('card-secao--perigo')
     expect(secoes[0].text()).toContain('Limpar a Gold')
     expect(secoes[1].text()).toContain('municípios incluídos')
+  })
+
+  it('passa os municípios pro mapa e alterna a inclusão quando o mapa emite "alternar" (clique no polígono)', async () => {
+    wrapper = montar()
+    await flushPromises()
+
+    const mapa = wrapper.findComponent({ name: 'SeletorMapaMunicipios' })
+    expect(mapa.exists()).toBe(true)
+    expect(mapa.props('municipios')).toHaveLength(3)
+    expect(mapa.props('municipios').find((m) => m.codIbge === 4100103).incluirPublicacao).toBe(false)
+
+    await mapa.vm.$emit('alternar', 4100103)
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('3 de 3 municípios incluídos')
+  })
+
+  it('o seletor de foco lista os municípios filtrados pela busca', async () => {
+    wrapper = montar()
+    await flushPromises()
+
+    const select = wrapper.find('select')
+    expect(select.text()).toContain('Curitiba')
+    expect(select.text()).toContain('Maringá')
+    expect(select.text()).toContain('Abatiá')
+
+    await wrapper.find('input[type="search"]').setValue('cur')
+    await flushPromises()
+
+    expect(select.text()).toContain('Curitiba')
+    expect(select.text()).not.toContain('Maringá')
   })
 
   it('marcar todos e desmarcar todos alteram a seleção de todas as linhas', async () => {

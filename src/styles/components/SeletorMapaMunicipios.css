@@ -1,0 +1,103 @@
+.mapa-municipios-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mapa-municipios {
+  height: clamp(420px, 55vh, 620px);
+  border-radius: var(--raio-lg, 10px);
+  border: 1px solid var(--cor-slate-200);
+  box-shadow: var(--sombra-sm, 0 1px 2px rgb(0 0 0 / 8%));
+  overflow: hidden;
+  background: var(--cor-branco);
+}
+
+.legenda-mapa {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--cor-slate-600);
+}
+
+.amostra-legenda {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex-shrink: 0;
+  border-radius: 3px;
+  background: var(--cor);
+  border: 1px solid rgb(0 0 0 / 15%);
+}
+
+.amostra-legenda:not(:first-of-type) {
+  margin-left: 0.5rem;
+}
+
+/* Balão/etiqueta do Leaflet - criado fora do escopo do Vue, por isso :deep() a partir
+   do container. Classes info-* já têm significado no resto do app (ver ConjuntosView.css). */
+.mapa-municipios :deep(.info-mapa) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: var(--cor-slate-700);
+}
+
+.mapa-municipios :deep(.info-titulo) {
+  font-size: 0.88rem;
+  color: var(--cor-slate-900);
+}
+
+.mapa-municipios :deep(.info-linha) {
+  color: var(--cor-slate-500);
+}
+
+.mapa-municipios :deep(.info-alerta) {
+  align-self: flex-start;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  border: 1px solid var(--status-neutro-borda, #cbd5e1);
+}
+
+.mapa-municipios :deep(.info-alerta--erro) {
+  background: var(--status-erro-bg);
+  border-color: var(--status-erro-borda);
+  color: var(--status-erro-texto);
+}
+
+.mapa-municipios :deep(.info-alerta--sucesso) {
+  background: var(--status-sucesso-bg);
+  border-color: var(--status-sucesso-borda);
+  color: var(--status-sucesso-texto);
+}
+
+:root[data-tema="escuro"] .mapa-municipios :deep(.leaflet-tooltip) {
+  background: var(--cor-superficie-elevada);
+  border-color: var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+:root[data-tema="escuro"] .mapa-municipios :deep(.leaflet-bar a) {
+  background-color: var(--cor-superficie-elevada);
+  border-bottom-color: var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+:root[data-tema="escuro"] .mapa-municipios :deep(.leaflet-bar a:hover) {
+  background-color: var(--cor-borda);
+}
+
+:root[data-tema="escuro"] .mapa-municipios :deep(.leaflet-control-attribution) {
+  background: rgb(21 28 36 / 80%);
+  color: var(--cor-texto-terciario);
+}
+
+:root[data-tema="escuro"] .mapa-municipios :deep(.leaflet-control-scale-line) {
+  background: rgb(21 28 36 / 80%);
+  border-color: var(--cor-texto-terciario);
+  color: var(--cor-texto);
+}
