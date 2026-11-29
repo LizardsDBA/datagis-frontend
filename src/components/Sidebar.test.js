@@ -151,6 +151,20 @@ describe('Sidebar — Indicadores e Resultados: um item para o mapa e a tabela (
       expect(subitens(wrapper)).toHaveLength(0)
     })
 
+    it('Configuração de Publicação só aparece com a permissao publicacao:configurar (LIZARDS-64)', async () => {
+      sessaoTeste.permissoes = [GERENCIAR, 'publicacao:configurar']
+      const wrapper = montar()
+
+      await wrapper.find('.grupo-cabeca').trigger('click')
+      expect(subitens(wrapper).map((l) => [l.text(), l.props('to')])).toEqual([
+        ['Visão geral', '/admin/controle-acesso'],
+        ['Usuários', '/admin/usuarios'],
+        ['Perfis', '/admin/perfis'],
+        ['Matriz de Acesso', '/admin/matriz-acesso'],
+        ['Configuração de Publicação', '/admin/publicacao'],
+      ])
+    })
+
     it('abre sozinho quando a tela aberta é de dentro do grupo', () => {
       sessaoTeste.permissoes = [GERENCIAR]
       rotaAtual.path = '/admin/usuarios'
