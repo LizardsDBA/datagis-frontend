@@ -15,9 +15,11 @@ import {
   obterStatusLimpezaGold,
   salvarSelecaoMunicipios,
 } from '../services/publicacaoService'
+import SeletorMapaMunicipios from './SeletorMapaMunicipios.vue'
 
 const municipios = ref([])
 const busca = ref('')
+const codigoFoco = ref('')
 const carregando = ref(true)
 const erro = ref('')
 const salvando = ref(false)
@@ -72,7 +74,8 @@ onUnmounted(() => {
   pararPollingLimpeza()
 })
 
-const municipiosFiltrados = computed(() => {
+/** Só estreita as opções do seletor "focar no mapa" - nunca esconde polígono nenhum. */
+const municipiosParaBusca = computed(() => {
   const termo = busca.value.trim().toLowerCase()
   if (!termo) return municipios.value
   return municipios.value.filter((m) => m.nome.toLowerCase().includes(termo))
@@ -85,6 +88,12 @@ const imoveisIncluidos = computed(() =>
 
 function marcarTodos(valor) {
   municipios.value.forEach((m) => (m.incluirPublicacao = valor))
+}
+
+/** Clique num polígono no mapa (SeletorMapaMunicipios) - mesma troca que o checkbox fazia. */
+function alternarMunicipio(codIbge) {
+  const m = municipios.value.find((x) => String(x.codIbge) === String(codIbge))
+  if (m) m.incluirPublicacao = !m.incluirPublicacao
 }
 
 function mostrarSucesso(texto) {
@@ -214,6 +223,12 @@ function formatarTabela(nome) {
           placeholder="Procurar município…"
           aria-label="Procurar município"
         />
+        <select v-model="codigoFoco" class="campo-texto" aria-label="Focar município no mapa">
+          <option value="">Focar município no mapa…</option>
+          <option v-for="m in municipiosParaBusca" :key="m.codIbge" :value="m.codIbge">
+            {{ m.nome }} ({{ m.qtdImoveis.toLocaleString('pt-BR') }})
+          </option>
+        </select>
         <button type="button" class="btn-secundario" @click="marcarTodos(true)">Marcar todos</button>
         <button type="button" class="btn-secundario" @click="marcarTodos(false)">Desmarcar todos</button>
         <button type="button" class="btn-primario" :disabled="salvando || carregando" @click="salvar">
@@ -222,34 +237,7 @@ function formatarTabela(nome) {
       </div>
 
       <p v-if="carregando" class="estado-vazio">Carregando municípios…</p>
-      <p v-else-if="municipiosFiltrados.length === 0" class="estado-vazio">Nenhum município encontrado.</p>
-      <div v-else class="tabela-container">
-        <table class="tabela-dados">
-          <thead>
-            <tr>
-              <th scope="col" class="col-check"></th>
-              <th scope="col">Município</th>
-              <th scope="col" class="col-numero">Imóveis na Silver</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="m in municipiosFiltrados" :key="m.codIbge">
-              <td class="col-check">
-                <input
-                  :id="`municipio-${m.codIbge}`"
-                  v-model="m.incluirPublicacao"
-                  type="checkbox"
-                  :aria-label="`Incluir ${m.nome} na publicação`"
-                />
-              </td>
-              <td>
-                <label :for="`municipio-${m.codIbge}`">{{ m.nome }}</label>
-              </td>
-              <td class="col-numero">{{ m.qtdImoveis.toLocaleString('pt-BR') }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <SeletorMapaMunicipios v-else :municipios="municipios" :foco="codigoFoco" @alternar="alternarMunicipio" />
     </section>
 
     <div v-if="confirmandoLimpeza" class="modal-backdrop" @click.self="fecharConfirmacaoLimpeza">
