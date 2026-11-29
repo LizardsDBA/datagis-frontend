@@ -9,6 +9,7 @@ import IndicadoresView from '../components/IndicadoresView.vue'
 import ConjuntosDadosView from '../components/ConjuntosDadosView.vue'
 import UsuariosView from '../components/UsuariosView.vue'
 import ControleAcessoView from '../components/ControleAcessoView.vue'
+import ConfiguracaoPublicacaoView from '../components/ConfiguracaoPublicacaoView.vue'
 import PerfisAcessoView from '../components/PerfisAcessoView.vue'
 import MatrizAcessoView from '../components/MatrizAcessoView.vue'
 import AuditoriaView from '../components/AuditoriaView.vue'
@@ -29,6 +30,7 @@ import { PERMISSOES } from '../auth/permissoes'
 // - /admin/controle-acesso: painel do Controle de Acesso, com atalho pras 3 telas abaixo
 // - /admin/usuarios: cadastro de usuários e atribuição de perfis/permissões
 // - /admin/perfis e /admin/matriz-acesso: consulta (só leitura) de perfis e permissões
+// - /admin/publicacao: recorte de municípios da Gold (demonstração) e limpar a Gold
 // - /minha-conta: os dados do próprio usuário (troca nome e senha); qualquer usuário logado
 //
 // meta.permissao = role de permissão exigida pra abrir a tela (mesmo código do backend).
@@ -108,6 +110,12 @@ const routes = [
     name: 'matriz-acesso',
     component: MatrizAcessoView,
     meta: { permissao: PERMISSOES.USUARIO_GERENCIAR, titulo: 'Matriz de Acesso' },
+  },
+  {
+    path: '/admin/publicacao',
+    name: 'configuracao-publicacao',
+    component: ConfiguracaoPublicacaoView,
+    meta: { permissao: PERMISSOES.PUBLICACAO_CONFIGURAR, titulo: 'Configuração de Publicação' },
   },
   { path: '/minha-conta', name: 'minha-conta', component: MinhaContaView },
   { path: '/sem-acesso', name: 'sem-acesso', component: SemAcessoView },

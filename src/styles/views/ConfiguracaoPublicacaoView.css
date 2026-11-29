@@ -1,0 +1,278 @@
+@import "./controleAcesso.css";
+
+/* Botões e campo de busca: o controleAcesso.css só tem .btn-secundario e .campo-select
+   (telas de só-consulta). Copiado do UsuariosView.css, inclusive o bloco escuro - essas
+   classes usam cor fixa, não variável. */
+.btn-primario,
+.btn-perigo {
+  padding: 0.55rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-primario {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.btn-primario:hover:not(:disabled) {
+  background: #166534;
+}
+
+.btn-perigo {
+  background: var(--status-erro-texto);
+  color: var(--cor-branco);
+}
+
+.btn-perigo:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.campo-texto {
+  box-sizing: border-box;
+  padding: 0.6rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.86rem;
+  min-width: 16rem;
+}
+
+.resumo-selecao {
+  font-size: 0.95rem;
+  color: var(--cor-slate-700);
+  margin-bottom: 1rem;
+}
+
+.barra-acoes {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.barra-acoes .btn-primario {
+  margin-left: auto;
+}
+
+.col-check {
+  width: 2.5rem;
+  text-align: center;
+}
+
+.col-numero {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.card-secao--perigo {
+  border-color: rgb(248 113 113 / 40%);
+}
+
+.titulo-secao-perigo {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--status-erro-texto);
+}
+
+.card-secao--perigo .btn-perigo {
+  margin-top: 0.75rem;
+}
+
+/* Modal de confirmação - mesmo padrão do UsuariosView.vue (desativar usuário). */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 1rem;
+}
+
+.modal-dialog {
+  background: #ffffff;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+
+.modal-confirmacao {
+  max-width: 480px;
+}
+
+.confirmacao-corpo {
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem 1.5rem 1.25rem;
+}
+
+.confirmacao-icone {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+}
+
+.confirmacao-icone svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.confirmacao-icone--perigo {
+  background: var(--status-erro-bg);
+  color: var(--status-erro-texto);
+}
+
+.confirmacao-icone--sucesso {
+  background: var(--status-sucesso-bg);
+  color: var(--status-sucesso-texto);
+}
+
+.confirmacao-titulo {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--cor-slate-900);
+}
+
+.confirmacao-usuario {
+  margin: 0.3rem 0 0.75rem;
+  font-size: 0.86rem;
+  color: var(--cor-slate-500);
+  word-break: break-word;
+}
+
+.confirmacao-efeitos {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--cor-slate-700);
+}
+
+.confirmacao-detalhe-tabelas {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.8rem;
+  background: #fafbfc;
+  border: 1px solid #f1f5f9;
+  border-radius: 0.5rem;
+  max-height: 11rem;
+  overflow-y: auto;
+}
+
+.confirmacao-detalhe-tabelas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--cor-slate-500);
+}
+
+.confirmacao-detalhe-tabelas strong {
+  color: var(--cor-slate-900);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Acompanhamento em tempo real de "Limpar a Gold" (LIZARDS-64) - mesmo padrão visual
+   da barra de progresso de LotesView.css (migração para a Gold). */
+.confirmacao-progresso {
+  width: 100%;
+}
+
+.progresso-wrapper {
+  margin: 0.75rem 0;
+}
+
+.barra-trilho {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.barra-preenchimento {
+  height: 100%;
+  background: linear-gradient(90deg, #0284c7, #15803d);
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+
+.modal-footer {
+  padding: 1rem 1.5rem;
+  background: #fafbfc;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+:root[data-tema="escuro"] .btn-primario {
+  background: var(--cor-primaria);
+  color: var(--cor-primaria-contraste);
+}
+
+:root[data-tema="escuro"] .btn-primario:hover:not(:disabled) {
+  background: var(--cor-primaria-hover);
+}
+
+:root[data-tema="escuro"] .campo-texto {
+  background: var(--cor-superficie-elevada);
+  border-color: var(--cor-borda-forte);
+  color: var(--cor-texto);
+}
+
+:root[data-tema="escuro"] .campo-texto:focus {
+  border-color: var(--cor-primaria);
+  box-shadow: none;
+}
+
+:root[data-tema="escuro"] .modal-dialog {
+  background: var(--cor-superficie);
+  border-color: var(--cor-borda);
+}
+
+:root[data-tema="escuro"] .modal-footer {
+  background: var(--cor-superficie-elevada);
+  border-top-color: var(--cor-borda-suave);
+}
+
+:root[data-tema="escuro"] .confirmacao-detalhe-tabelas {
+  background: var(--cor-superficie-elevada);
+  border-color: var(--cor-borda-suave);
+}
+
+:root[data-tema="escuro"] .barra-trilho {
+  background: var(--cor-borda-suave);
+}

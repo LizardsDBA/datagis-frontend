@@ -5,10 +5,15 @@ import ControleAcessoView from './ControleAcessoView.vue'
 import PerfisAcessoView from './PerfisAcessoView.vue'
 import MatrizAcessoView from './MatrizAcessoView.vue'
 import { buscarCatalogoAcesso, buscarUsuarios } from '../services/usuarioService'
+import { listarMunicipiosPublicacao } from '../services/publicacaoService'
+import { sessao } from '../auth/autenticacao'
 
 vi.mock('../services/usuarioService', () => ({
   buscarCatalogoAcesso: vi.fn(),
   buscarUsuarios: vi.fn(),
+}))
+vi.mock('../services/publicacaoService', () => ({
+  listarMunicipiosPublicacao: vi.fn(),
 }))
 
 const CATALOGO = {
@@ -39,9 +44,13 @@ const stubs = { global: { stubs: { 'router-link': RouterLinkStub } } }
 beforeEach(() => {
   buscarCatalogoAcesso.mockResolvedValue(CATALOGO)
   buscarUsuarios.mockResolvedValue(USUARIOS)
+  sessao.permissoes = []
 })
 
-afterEach(() => vi.clearAllMocks())
+afterEach(() => {
+  vi.clearAllMocks()
+  sessao.permissoes = []
+})
 
 describe('ControleAcessoView', () => {
   it('mostra um card por área com o resumo de cada uma', async () => {
@@ -63,6 +72,20 @@ describe('ControleAcessoView', () => {
 
     expect(wrapper.findAll('.card-resumo')[0].text()).toBe('—')
     expect(wrapper.text()).toContain('2 perfis')
+  })
+
+  it('o card de Configuração de Publicação só aparece com a permissão publicacao:configurar (LIZARDS-64)', async () => {
+    sessao.permissoes = ['publicacao:configurar']
+    listarMunicipiosPublicacao.mockResolvedValue([
+      { codIbge: 4106902, nome: 'Curitiba', qtdImoveis: 112, incluirPublicacao: true },
+      { codIbge: 4119905, nome: 'Ponta Grossa', qtdImoveis: 2661, incluirPublicacao: false },
+    ])
+    const wrapper = mount(ControleAcessoView, stubs)
+    await flushPromises()
+
+    const links = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props('to'))
+    expect(links).toEqual(['/admin/usuarios', '/admin/perfis', '/admin/matriz-acesso', '/admin/publicacao'])
+    expect(wrapper.text()).toContain('1 de 2 municípios incluídos')
   })
 })
 

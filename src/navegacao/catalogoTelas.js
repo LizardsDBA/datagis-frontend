@@ -129,6 +129,20 @@ export const TELAS = [
     botoes: [],
   },
   {
+    rota: '/admin/publicacao',
+    cor: '#0ea5e9',
+    titulo: 'Configuração de Publicação',
+    descricao: 'Recorte de municípios da Gold e limpar a Gold',
+    icone: 'publicacao',
+    permissao: PERMISSOES.PUBLICACAO_CONFIGURAR,
+    botoes: [
+      { rotulo: 'Salvar seleção' },
+      { rotulo: 'Marcar todos' },
+      { rotulo: 'Desmarcar todos' },
+      { rotulo: 'Limpar a Gold' },
+    ],
+  },
+  {
     // Sem permissão: todo usuário logado abre a própria conta (pelo nome no rodapé do menu)
     rota: '/minha-conta',
     cor: '#0ea5e9',

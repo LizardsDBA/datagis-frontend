@@ -116,6 +116,7 @@ const categorias = [
           { rota: '/admin/usuarios', rotulo: 'Usuários', icone: 'usuarios', permissao: PERMISSOES.USUARIO_GERENCIAR },
           { rota: '/admin/perfis', rotulo: 'Perfis', icone: 'perfis', permissao: PERMISSOES.USUARIO_GERENCIAR },
           { rota: '/admin/matriz-acesso', rotulo: 'Matriz de Acesso', icone: 'matriz', permissao: PERMISSOES.USUARIO_GERENCIAR },
+          { rota: '/admin/publicacao', rotulo: 'Configuração de Publicação', icone: 'publicacao', permissao: PERMISSOES.PUBLICACAO_CONFIGURAR },
         ],
       },
     ],

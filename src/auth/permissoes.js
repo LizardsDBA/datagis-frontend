@@ -16,4 +16,5 @@ export const PERMISSOES = Object.freeze({
   INDICADOR_PUBLICAR: 'indicador:publicar',
   AUDITORIA_VISUALIZAR: 'auditoria:visualizar',
   USUARIO_GERENCIAR: 'usuario:gerenciar',
+  PUBLICACAO_CONFIGURAR: 'publicacao:configurar',
 })
