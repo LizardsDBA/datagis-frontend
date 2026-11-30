@@ -139,6 +139,9 @@ describe('SeletorMapaMunicipios.vue', () => {
     expect(wrapper.find('.alerta-erro').exists()).toBe(false)
     expect(wrapper.text()).toContain('Contorno do Paraná indisponível')
     expect(ultimasCamadasMunicipio).toHaveLength(2)
+    // Sem contorno, ninguém mais enquadra o mapa - sem isso o Leaflet não sabe pra onde
+    // olhar e a tela fica em branco mesmo com os polígonos desenhados (achado ao vivo).
+    expect(mapaFalso.fitBounds).toHaveBeenCalledWith({ fake: true })
   })
 
   it('passar o mouse no polígono mostra nome, quantidade de imóveis e se está incluído', async () => {

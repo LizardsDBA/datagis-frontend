@@ -170,6 +170,13 @@ function tentarDesenharMunicipios() {
       })
     },
   }).addTo(mapa)
+  // Sem contorno (Gold ainda não publicada), ninguém mais chama fitBounds - sem isso o
+  // Leaflet nunca sabe pra onde olhar e o mapa fica em branco, mesmo com os polígonos
+  // desenhados (achado ao vivo, 2026-11-29). Com contorno, prenderNoParana() já fez isso
+  // e com mais precisão (inclui a máscara) - não repete.
+  if (!limitesParana) {
+    mapa.fitBounds(camadaMunicipios.getBounds())
+  }
 }
 
 async function carregarMunicipiosGeo() {
