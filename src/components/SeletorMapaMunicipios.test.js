@@ -1,12 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import SeletorMapaMunicipios from './SeletorMapaMunicipios.vue'
-import { buscarContornoParana, buscarGeoJson } from '../services/geoserverService'
+import { buscarContornoParana } from '../services/geoserverService'
+import { buscarGeometriaMunicipiosPublicacao } from '../services/publicacaoService'
 
 vi.mock('../services/geoserverService', () => ({
-  CAMADA_MUNICIPIO: 'datagis:vw_mapa_municipio',
   buscarContornoParana: vi.fn(),
-  buscarGeoJson: vi.fn(),
+}))
+
+vi.mock('../services/publicacaoService', () => ({
+  buscarGeometriaMunicipiosPublicacao: vi.fn(),
 }))
 
 // Leaflet isolado: nada de tile real nem layout de navegador. Diferente do mock mais
@@ -102,29 +105,40 @@ describe('SeletorMapaMunicipios.vue', () => {
     vi.clearAllMocks()
     ultimasCamadasMunicipio = []
     buscarContornoParana.mockResolvedValue(CONTORNO)
-    buscarGeoJson.mockResolvedValue(GEO_MUNICIPIOS)
+    buscarGeometriaMunicipiosPublicacao.mockResolvedValue(GEO_MUNICIPIOS)
   })
 
   afterEach(() => {
     wrapper?.unmount()
   })
 
-  it('desenha um polígono por município e não mostra erro quando tudo carrega', async () => {
+  it('desenha um polígono por município (vindo da Silver) e não mostra erro nem aviso quando tudo carrega', async () => {
     wrapper = mount(SeletorMapaMunicipios, { props: { municipios: MUNICIPIOS } })
     await flushPromises()
 
     expect(buscarContornoParana).toHaveBeenCalled()
-    expect(buscarGeoJson).toHaveBeenCalledWith('datagis:vw_mapa_municipio', null, 'COD_NATURAL,ROTULO,GEOMETRIA')
+    expect(buscarGeometriaMunicipiosPublicacao).toHaveBeenCalled()
     expect(ultimasCamadasMunicipio).toHaveLength(2)
     expect(wrapper.find('.alerta-erro').exists()).toBe(false)
+    expect(wrapper.find('.aviso-contorno').exists()).toBe(false)
   })
 
-  it('mostra erro quando o contorno do Paraná não está publicado', async () => {
-    buscarContornoParana.mockRejectedValue(new Error('camada LIMITE_PR sem feição publicada'))
+  it('mostra erro (bloqueante) quando os municípios da Silver falham ao carregar', async () => {
+    buscarGeometriaMunicipiosPublicacao.mockRejectedValue(new Error('falha de rede'))
     wrapper = mount(SeletorMapaMunicipios, { props: { municipios: MUNICIPIOS } })
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Não foi possível carregar o mapa')
+    expect(wrapper.text()).toContain('Não foi possível carregar os municípios')
+  })
+
+  it('a tela ainda funciona (municípios no mapa) mesmo sem a Gold já ter publicado o contorno do Paraná - achado ao vivo, 2026-11-29', async () => {
+    buscarContornoParana.mockRejectedValue(new Error('a camada LIMITE_PR ainda não foi publicada na Gold'))
+    wrapper = mount(SeletorMapaMunicipios, { props: { municipios: MUNICIPIOS } })
+    await flushPromises()
+
+    expect(wrapper.find('.alerta-erro').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Contorno do Paraná indisponível')
+    expect(ultimasCamadasMunicipio).toHaveLength(2)
   })
 
   it('passar o mouse no polígono mostra nome, quantidade de imóveis e se está incluído', async () => {

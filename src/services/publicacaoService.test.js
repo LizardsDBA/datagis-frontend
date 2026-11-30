@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  buscarGeometriaMunicipiosPublicacao,
   limparGold,
   listarMunicipiosPublicacao,
   obterStatusLimpezaGold,
@@ -24,6 +25,14 @@ describe('publicacaoService', () => {
 
     await expect(listarMunicipiosPublicacao()).resolves.toEqual([{ codIbge: 4106902, nome: 'Curitiba' }])
     expect(apiFetch).toHaveBeenCalledWith('/api/admin/publicacao/municipios')
+  })
+
+  it('busca a geometria dos municípios na Silver (nunca na Gold) para o mapa de seleção', async () => {
+    const geoJson = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { COD_NATURAL: '4106902' } }] }
+    apiFetch.mockResolvedValue(resposta(geoJson))
+
+    await expect(buscarGeometriaMunicipiosPublicacao()).resolves.toEqual(geoJson)
+    expect(apiFetch).toHaveBeenCalledWith('/api/admin/publicacao/municipios/geometria')
   })
 
   it('salva a seleção de municípios via PUT', async () => {

@@ -9,14 +9,19 @@
  * componente só lê e emite `alternar`, igual ao antigo `v-model` do checkbox da tabela.
  *
  * Desenho reaproveitado de ConjuntosView.vue (contorno do Paraná via Gold, máscara fora
- * do estado, tiles do OpenStreetMap) - mas aqui os municípios são uma camada vetorial
- * (WFS, não WMS): com só 399 polígonos simplificados, dá pra ter hover/clique nativos do
- * Leaflet por polígono, sem o vai-e-volta de identificarNoPonto a cada movimento do mouse.
+ * do estado, tiles do OpenStreetMap) - mas aqui os municípios são uma camada vetorial, e
+ * vêm da **Silver**, não da Gold (achado ao vivo, 2026-11-29): a Gold só tem a camada
+ * MUNICIPIO depois de uma publicação, e esta tela existe justamente pra configurar o
+ * recorte ANTES de publicar (ou logo após "Limpar a Gold") - usar a Gold aqui criava uma
+ * trava circular (nunca dava pra configurar antes da primeira vez). O contorno do Paraná
+ * (só decoração - máscara e trava de zoom) continua vindo da Gold e é opcional: se ainda
+ * não foi publicado, o mapa funciona normalmente, só sem a moldura.
  */
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { buscarContornoParana, buscarGeoJson, CAMADA_MUNICIPIO } from '../services/geoserverService'
+import { buscarContornoParana } from '../services/geoserverService'
+import { buscarGeometriaMunicipiosPublicacao } from '../services/publicacaoService'
 import { estadoTema } from '../tema'
 
 const props = defineProps({
@@ -30,6 +35,7 @@ const emit = defineEmits(['alternar'])
 const mapaEl = ref(null)
 const carregando = ref(true)
 const erro = ref('')
+const avisoContorno = ref('')
 
 let mapa = null
 let camadaMunicipios = null
@@ -122,7 +128,7 @@ function prenderNoParana() {
 
 async function desenharContornoParana() {
   const contorno = await buscarContornoParana()
-  if (!contorno.features?.length) throw new Error('camada LIMITE_PR sem feição publicada')
+  if (!contorno.features?.length) throw new Error('a camada LIMITE_PR ainda não foi publicada na Gold')
   mapa.createPane('mascara')
   mapa.getPane('mascara').style.zIndex = 350
   mapa.getPane('mascara').style.pointerEvents = 'none'
@@ -167,8 +173,8 @@ function tentarDesenharMunicipios() {
 }
 
 async function carregarMunicipiosGeo() {
-  geoMunicipios = await buscarGeoJson(CAMADA_MUNICIPIO, null, 'COD_NATURAL,ROTULO,GEOMETRIA')
-  if (!geoMunicipios.features?.length) throw new Error('camada MUNICIPIO sem feição publicada na Gold')
+  geoMunicipios = await buscarGeometriaMunicipiosPublicacao()
+  if (!geoMunicipios.features?.length) throw new Error('nenhum município com geometria na Silver')
   tentarDesenharMunicipios()
 }
 
@@ -186,12 +192,20 @@ function iniciarMapa() {
 
 onMounted(async () => {
   iniciarMapa()
+  // Município (Silver) é o caminho crítico - sempre deveria funcionar, mesmo sem nenhuma
+  // publicação ainda. Contorno (Gold, só decoração) é independente: se falhar, o mapa
+  // continua usável, só sem a moldura/máscara do estado.
   try {
-    await Promise.all([desenharContornoParana(), carregarMunicipiosGeo()])
+    await carregarMunicipiosGeo()
   } catch (e) {
-    erro.value = `Não foi possível carregar o mapa (${e.message}).`
+    erro.value = `Não foi possível carregar os municípios (${e.message}).`
   } finally {
     carregando.value = false
+  }
+  try {
+    await desenharContornoParana()
+  } catch (e) {
+    avisoContorno.value = `Contorno do Paraná indisponível (${e.message}) - o mapa funciona normalmente sem ele.`
   }
 })
 
@@ -206,6 +220,7 @@ watch(() => estadoTema.atual, aplicarCoresDoTema)
 <template>
   <div class="mapa-municipios-wrapper">
     <p v-if="erro" class="alerta-erro">{{ erro }}</p>
+    <p v-else-if="avisoContorno" class="aviso-contorno">{{ avisoContorno }}</p>
     <div ref="mapaEl" class="mapa-municipios"></div>
     <p v-if="carregando" class="estado-vazio">Carregando mapa…</p>
     <div class="legenda-mapa">

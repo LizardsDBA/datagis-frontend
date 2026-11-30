@@ -19,6 +19,20 @@ export async function listarMunicipiosPublicacao() {
   return lerJson(await apiFetch('/api/admin/publicacao/municipios'), 'Falha ao carregar os municípios')
 }
 
+/**
+ * Geometria dos municípios para o mapa de seleção - vem da Silver, não da camada MUNICIPIO
+ * da Gold (geoserverService.js): essa tela existe pra configurar o recorte ANTES de
+ * publicar (ou logo depois de "Limpar a Gold"), então não pode depender de já ter
+ * publicado - achado ao vivo (2026-11-29): sem isso, o mapa de seleção ficava sem nenhum
+ * polígono exatamente quando mais se precisava dele.
+ */
+export async function buscarGeometriaMunicipiosPublicacao() {
+  return lerJson(
+    await apiFetch('/api/admin/publicacao/municipios/geometria'),
+    'Falha ao carregar a geometria dos municípios',
+  )
+}
+
 export async function salvarSelecaoMunicipios(selecao) {
   await lerJson(
     await apiFetch('/api/admin/publicacao/municipios', {
