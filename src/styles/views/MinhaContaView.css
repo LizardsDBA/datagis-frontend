@@ -99,16 +99,6 @@
   gap: 0.75rem;
 }
 
-.selo-em-breve {
-  padding: 0.2rem 0.6rem;
-  border-radius: var(--raio-full);
-  font-size: 0.72rem;
-  font-weight: 700;
-  background: var(--status-info-bg);
-  color: var(--status-info-texto);
-  border: 1px solid var(--status-info-borda);
-}
-
 .linha-token {
   display: flex;
   align-items: center;
@@ -126,6 +116,54 @@
   font-size: 0.84rem;
   color: var(--cor-slate-500);
   max-width: 48rem;
+}
+
+.ajuda code {
+  background: var(--cor-slate-100);
+  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
+  font-size: 0.8rem;
+}
+
+.acoes-token {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.bloco-token-gerado {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--raio-md, 8px);
+  background: var(--status-alerta-bg);
+  border: 1px solid var(--status-alerta-borda);
+}
+
+.aviso-token-unico {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--status-alerta-texto);
+}
+
+.valor-token {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.valor-token code {
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  background: var(--cor-superficie, var(--cor-branco));
+  border: 1px solid var(--cor-slate-200);
+  font-size: 0.82rem;
+  word-break: break-all;
+  user-select: all;
 }
 
 @media (max-width: 720px) {
