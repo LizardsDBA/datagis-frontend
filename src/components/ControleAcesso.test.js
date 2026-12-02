@@ -58,7 +58,7 @@ describe('ControleAcessoView', () => {
     await flushPromises()
 
     const links = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props('to'))
-    expect(links).toEqual(['/admin/usuarios', '/admin/perfis', '/admin/matriz-acesso'])
+    expect(links).toEqual(['/admin/usuarios', '/admin/perfis', '/admin/matriz-acesso', '/admin/documentacao-api'])
     const texto = wrapper.text()
     expect(texto).toContain('3 cadastrado(s) · 2 ativo(s)')
     expect(texto).toContain('2 perfis')
@@ -84,7 +84,13 @@ describe('ControleAcessoView', () => {
     await flushPromises()
 
     const links = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props('to'))
-    expect(links).toEqual(['/admin/usuarios', '/admin/perfis', '/admin/matriz-acesso', '/admin/publicacao'])
+    expect(links).toEqual([
+      '/admin/usuarios',
+      '/admin/perfis',
+      '/admin/matriz-acesso',
+      '/admin/publicacao',
+      '/admin/documentacao-api',
+    ])
     expect(wrapper.text()).toContain('1 de 2 municípios incluídos')
   })
 })

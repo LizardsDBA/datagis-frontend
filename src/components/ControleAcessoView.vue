@@ -1,8 +1,9 @@
 <script setup>
 /**
- * Painel do Controle de Acesso: um card por tela (usuários, perfis e matriz de acesso), com
- * um número de resumo em cada. Os números são carregados em paralelo e cada um falha
- * sozinho: se a lista de usuários não responder, os cards de perfis e matriz continuam.
+ * Painel da Administração: um card por tela (usuários, perfis, matriz de acesso,
+ * configuração de publicação e documentação da API), com um número de resumo em cada. Os
+ * números são carregados em paralelo e cada um falha sozinho: se a lista de usuários não
+ * responder, os cards de perfis e matriz continuam.
  */
 import { computed, onMounted, ref } from 'vue'
 import { buscarCatalogoAcesso, buscarUsuarios } from '../services/usuarioService'
@@ -67,6 +68,14 @@ const cards = computed(() => [
         },
       ]
     : []),
+  {
+    rota: '/admin/documentacao-api',
+    titulo: 'Documentação da API',
+    icone: 'api',
+    descricao:
+      'Os endpoints da API externa (/api/externo/v1), autenticada por token: parâmetros aceitos, exemplos de requisição e de resposta.',
+    resumo: null,
+  },
 ])
 
 onMounted(async () => {
@@ -83,7 +92,7 @@ onMounted(async () => {
   <div class="pagina-acesso">
     <header>
       <p class="etiqueta">ADMINISTRAÇÃO</p>
-      <h1 class="titulo">Controle de Acesso</h1>
+      <h1 class="titulo">Administração</h1>
       <p class="subtitulo">
         Quem pode entrar no DataGIS e o que cada um pode fazer. Escolha uma das áreas abaixo.
       </p>
@@ -107,6 +116,10 @@ onMounted(async () => {
               <rect x="14" y="3" width="7" height="7" rx="1" />
               <rect x="3" y="14" width="7" height="7" rx="1" />
               <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+            <svg v-else-if="card.icone === 'api'" viewBox="0 0 24 24">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
             </svg>
             <svg v-else viewBox="0 0 24 24">
               <path d="M4 5h16M7 5v6.5L4 19h16l-3-7.5V5" />

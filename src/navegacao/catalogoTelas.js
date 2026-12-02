@@ -90,8 +90,8 @@ export const TELAS = [
   {
     rota: '/admin/controle-acesso',
     cor: '#84cc16',
-    titulo: 'Controle de Acesso',
-    descricao: 'Usuários, perfis e matriz de acesso',
+    titulo: 'Administração',
+    descricao: 'Usuários, perfis, matriz de acesso e API externa',
     icone: 'painel',
     permissao: PERMISSOES.USUARIO_GERENCIAR,
     botoes: [],
@@ -141,6 +141,15 @@ export const TELAS = [
       { rotulo: 'Desmarcar todos' },
       { rotulo: 'Limpar a Gold' },
     ],
+  },
+  {
+    rota: '/admin/documentacao-api',
+    cor: '#9333ea',
+    titulo: 'Documentação da API',
+    descricao: 'Endpoints da API externa, parâmetros e exemplos',
+    icone: 'api',
+    permissao: PERMISSOES.USUARIO_GERENCIAR,
+    botoes: [],
   },
   {
     // Sem permissão: todo usuário logado abre a própria conta (pelo nome no rodapé do menu)

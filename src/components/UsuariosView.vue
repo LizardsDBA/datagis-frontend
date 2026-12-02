@@ -579,11 +579,11 @@ onUnmounted(() => {
 <template>
   <div class="pagina-usuarios">
     <router-link v-if="tela === 'lista'" to="/admin/controle-acesso" class="link-voltar">
-      ← Controle de Acesso
+      ← Administração
     </router-link>
     <header class="topo-pagina">
       <div>
-        <p class="etiqueta">CONTROLE DE ACESSO</p>
+        <p class="etiqueta">ADMINISTRAÇÃO</p>
         <h1 class="titulo">
           {{ tela === 'lista' ? 'Usuários' : tela === 'novo' ? 'Novo usuário' : 'Editar usuário' }}
         </h1>

@@ -55,9 +55,9 @@ onMounted(async () => {
 
 <template>
   <div class="pagina-acesso">
-    <router-link to="/admin/controle-acesso" class="link-voltar">← Controle de Acesso</router-link>
+    <router-link to="/admin/controle-acesso" class="link-voltar">← Administração</router-link>
     <header>
-      <p class="etiqueta">CONTROLE DE ACESSO</p>
+      <p class="etiqueta">ADMINISTRAÇÃO</p>
       <h1 class="titulo">Matriz de Acesso</h1>
       <p class="subtitulo">
         Quem pode fazer o quê: cada permissão do sistema, os perfis que a incluem e as telas que ela libera. A mesma

@@ -124,7 +124,7 @@ describe('Sidebar — Indicadores e Resultados: um item para o mapa e a tabela (
     expect(primeiro.text()).toContain('Home')
   })
 
-  describe('grupo Controle de Acesso', () => {
+  describe('grupo Administração', () => {
     const GERENCIAR = 'usuario:gerenciar'
     const subitens = (wrapper) =>
       wrapper.findAllComponents(RouterLinkStub).filter((l) => l.classes().includes('subitem'))
@@ -134,7 +134,7 @@ describe('Sidebar — Indicadores e Resultados: um item para o mapa e a tabela (
       const wrapper = montar()
 
       const cabeca = wrapper.find('.grupo-cabeca')
-      expect(cabeca.text()).toContain('Controle de Acesso')
+      expect(cabeca.text()).toContain('Administração')
       expect(cabeca.attributes('aria-expanded')).toBe('false')
       expect(subitens(wrapper)).toHaveLength(0)
 
@@ -145,6 +145,7 @@ describe('Sidebar — Indicadores e Resultados: um item para o mapa e a tabela (
         ['Usuários', '/admin/usuarios'],
         ['Perfis', '/admin/perfis'],
         ['Matriz de Acesso', '/admin/matriz-acesso'],
+        ['Documentação da API', '/admin/documentacao-api'],
       ])
 
       await cabeca.trigger('click')
@@ -162,6 +163,7 @@ describe('Sidebar — Indicadores e Resultados: um item para o mapa e a tabela (
         ['Perfis', '/admin/perfis'],
         ['Matriz de Acesso', '/admin/matriz-acesso'],
         ['Configuração de Publicação', '/admin/publicacao'],
+        ['Documentação da API', '/admin/documentacao-api'],
       ])
     })
 
@@ -209,12 +211,13 @@ describe('Sidebar — Indicadores e Resultados: um item para o mapa e a tabela (
       await icone.trigger('click')
       expect(icone.attributes('aria-expanded')).toBe('true')
       const menu = wrapper.find('.menu-flutuante')
-      expect(menu.find('.menu-flutuante-titulo').text()).toBe('Controle de Acesso')
+      expect(menu.find('.menu-flutuante-titulo').text()).toBe('Administração')
       expect(menu.findAllComponents(RouterLinkStub).map((l) => l.props('to'))).toEqual([
         '/admin/controle-acesso',
         '/admin/usuarios',
         '/admin/perfis',
         '/admin/matriz-acesso',
+        '/admin/documentacao-api',
       ])
       expect(menu.find('[aria-label="Abrir Perfis em nova aba"]').attributes('target')).toBe('_blank')
     })
@@ -279,8 +282,8 @@ describe('Sidebar — Indicadores e Resultados: um item para o mapa e a tabela (
       await wrapper.find('.grupo-icone-recolhido').trigger('mouseenter')
 
       const menu = wrapper.find('.menu-flutuante')
-      expect(menu.find('.menu-flutuante-titulo').text()).toBe('Controle de Acesso')
-      expect(menu.findAll('.grupo-lista .subitem')).toHaveLength(4)
+      expect(menu.find('.menu-flutuante-titulo').text()).toBe('Administração')
+      expect(menu.findAll('.grupo-lista .subitem')).toHaveLength(5)
     })
 
     it('fecha um pouco depois de o mouse sair, mas não se ele entrar no menu', async () => {

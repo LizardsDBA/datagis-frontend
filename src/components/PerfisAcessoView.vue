@@ -55,9 +55,9 @@ onMounted(async () => {
 
 <template>
   <div class="pagina-acesso">
-    <router-link to="/admin/controle-acesso" class="link-voltar">← Controle de Acesso</router-link>
+    <router-link to="/admin/controle-acesso" class="link-voltar">← Administração</router-link>
     <header>
-      <p class="etiqueta">CONTROLE DE ACESSO</p>
+      <p class="etiqueta">ADMINISTRAÇÃO</p>
       <h1 class="titulo">Perfis</h1>
       <p class="subtitulo">
         Cada perfil é um pacote de permissões. Um usuário pode ter vários perfis e ainda permissões avulsas, que se

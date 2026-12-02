@@ -66,6 +66,10 @@ defineProps({
       <path d="M4 5h16M7 5v6.5L4 19h16l-3-7.5V5" />
       <path d="M9 16h6" />
     </template>
+    <template v-else-if="nome === 'api'">
+      <polyline points="16 18 22 12 16 6" />
+      <polyline points="8 6 2 12 8 18" />
+    </template>
     <template v-else-if="nome === 'painel'">
       <rect x="3" y="3" width="7" height="9" rx="1" />
       <rect x="14" y="3" width="7" height="5" rx="1" />
