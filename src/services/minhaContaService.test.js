@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { buscarMinhaConta, salvarNome, trocarSenha } from './minhaContaService'
+import { buscarMinhaConta, gerarTokenAcesso, revogarTokenAcesso, salvarNome, trocarSenha } from './minhaContaService'
 import { apiFetch } from './http'
 
 vi.mock('./http', () => ({ apiFetch: vi.fn() }))
@@ -44,5 +44,29 @@ describe('minhaContaService', () => {
     apiFetch.mockResolvedValue(resposta({ erro: 'Senha atual incorreta' }, false, 400))
 
     await expect(trocarSenha('errada', 'Nova@2026x')).rejects.toThrow('Senha atual incorreta')
+  })
+
+  it('gera o token de acesso via POST e devolve só o valor em claro', async () => {
+    apiFetch.mockResolvedValue(resposta({ token: 'abc123' }))
+
+    await expect(gerarTokenAcesso()).resolves.toBe('abc123')
+    const [url, opcoes] = apiFetch.mock.calls[0]
+    expect(url).toBe('/api/minha-conta/token-acesso')
+    expect(opcoes.method).toBe('POST')
+  })
+
+  it('propaga o erro ao gerar o token (ex.: sem liberação)', async () => {
+    apiFetch.mockResolvedValue(resposta({ erro: 'So usuario com o perfil Administrador pode ter token de acesso' }, false, 400))
+
+    await expect(gerarTokenAcesso()).rejects.toThrow('Administrador')
+  })
+
+  it('revoga o token via DELETE; 204 não tem corpo', async () => {
+    apiFetch.mockResolvedValue(resposta(null, true, 204))
+
+    await expect(revogarTokenAcesso()).resolves.toBeNull()
+    const [url, opcoes] = apiFetch.mock.calls[0]
+    expect(url).toBe('/api/minha-conta/token-acesso')
+    expect(opcoes.method).toBe('DELETE')
   })
 })

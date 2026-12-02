@@ -28,3 +28,19 @@ export async function salvarNome(nome, sobrenome) {
 export async function trocarSenha(senhaAtual, novaSenha) {
   return lerJson(await apiFetch('/api/minha-conta/senha', enviar({ senhaAtual, novaSenha })), 'Falha ao trocar a senha')
 }
+
+/**
+ * Gera (ou troca) o token de acesso - devolve o valor em claro, que só existe nesta
+ * resposta (nunca mais depois disso, nem aqui nem no banco - só o hash é gravado).
+ */
+export async function gerarTokenAcesso() {
+  const data = await lerJson(
+    await apiFetch('/api/minha-conta/token-acesso', { method: 'POST' }),
+    'Falha ao gerar o token de acesso',
+  )
+  return data.token
+}
+
+export async function revogarTokenAcesso() {
+  return lerJson(await apiFetch('/api/minha-conta/token-acesso', { method: 'DELETE' }), 'Falha ao revogar o token de acesso')
+}

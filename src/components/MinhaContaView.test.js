@@ -1,10 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import MinhaContaView from './MinhaContaView.vue'
-import { buscarMinhaConta, salvarNome, trocarSenha } from '../services/minhaContaService'
+import {
+  buscarMinhaConta,
+  gerarTokenAcesso,
+  revogarTokenAcesso,
+  salvarNome,
+  trocarSenha,
+} from '../services/minhaContaService'
 
 vi.mock('../services/minhaContaService', () => ({
   buscarMinhaConta: vi.fn(),
+  gerarTokenAcesso: vi.fn(),
+  revogarTokenAcesso: vi.fn(),
   salvarNome: vi.fn(),
   trocarSenha: vi.fn(),
 }))
@@ -25,6 +33,7 @@ const CONTA = {
   criadoEm: '2026-10-25T18:13:12Z',
   perfis: ['perfil-analista'],
   tokenAcessoHabilitado: false,
+  tokenAcessoGerado: false,
 }
 
 async function montar() {
@@ -123,15 +132,21 @@ describe('MinhaContaView', () => {
     expect(formSenha(wrapper).find('.alerta-erro').text()).toContain('Senha atual incorreta')
   })
 
-  it('o token de acesso só mostra o estado e avisa que vem em breve', async () => {
+  it('mostra o estado da liberação, só leitura (quem muda é o administrador)', async () => {
     buscarMinhaConta.mockResolvedValue({ ...CONTA, perfis: ['perfil-administrador'], tokenAcessoHabilitado: true })
     const wrapper = await montar()
     const interruptor = wrapper.find('[role="switch"]')
 
     expect(interruptor.attributes('aria-checked')).toBe('true')
     expect(interruptor.attributes('disabled')).toBeDefined()
-    expect(wrapper.find('.selo-em-breve').text()).toBe('Disponível em breve')
     expect(wrapper.find('.texto-token').text()).toBe('Liberado pelo administrador')
+  })
+
+  it('sem liberação, não mostra nenhum botão de gerar/revogar token', async () => {
+    buscarMinhaConta.mockResolvedValue({ ...CONTA, perfis: ['perfil-administrador'], tokenAcessoHabilitado: false })
+    const wrapper = await montar()
+
+    expect(wrapper.findAll('button').find((b) => b.text().includes('Gerar'))).toBeUndefined()
   })
 
   it('quem não é Administrador não vê o token', async () => {
@@ -139,6 +154,60 @@ describe('MinhaContaView', () => {
 
     expect(wrapper.find('section[aria-label="Token de acesso"]').exists()).toBe(false)
     expect(wrapper.find('[role="switch"]').exists()).toBe(false)
+  })
+
+  it('gerar o token mostra o valor uma vez, com aviso e botão copiar; fechar esconde o valor', async () => {
+    buscarMinhaConta.mockResolvedValue({ ...CONTA, perfis: ['perfil-administrador'], tokenAcessoHabilitado: true })
+    gerarTokenAcesso.mockResolvedValue('token-secreto-123')
+    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue() } })
+    const wrapper = await montar()
+
+    await wrapper.findAll('button').find((b) => b.text() === 'Gerar token').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('token-secreto-123')
+    expect(wrapper.text()).toContain('não será mostrado de novo')
+
+    await wrapper.findAll('button').find((b) => b.text() === 'Copiar').trigger('click')
+    await flushPromises()
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('token-secreto-123')
+    expect(wrapper.text()).toContain('Copiado')
+
+    await wrapper.findAll('button').find((b) => b.text() === 'Entendi, copiei').trigger('click')
+    expect(wrapper.text()).not.toContain('token-secreto-123')
+    expect(wrapper.findAll('button').find((b) => b.text() === 'Gerar novo token')).toBeDefined()
+  })
+
+  it('gerar de novo troca o rótulo do botão e mostra "Revogar token"', async () => {
+    buscarMinhaConta.mockResolvedValue({ ...CONTA, perfis: ['perfil-administrador'], tokenAcessoHabilitado: true, tokenAcessoGerado: true })
+    const wrapper = await montar()
+
+    expect(wrapper.findAll('button').find((b) => b.text() === 'Gerar novo token')).toBeDefined()
+    expect(wrapper.findAll('button').find((b) => b.text() === 'Revogar token')).toBeDefined()
+  })
+
+  it('revogar o token chama o serviço e some com o botão de revogar', async () => {
+    buscarMinhaConta.mockResolvedValue({ ...CONTA, perfis: ['perfil-administrador'], tokenAcessoHabilitado: true, tokenAcessoGerado: true })
+    revogarTokenAcesso.mockResolvedValue(null)
+    const wrapper = await montar()
+
+    await wrapper.findAll('button').find((b) => b.text() === 'Revogar token').trigger('click')
+    await flushPromises()
+
+    expect(revogarTokenAcesso).toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Token revogado')
+    expect(wrapper.findAll('button').find((b) => b.text() === 'Revogar token')).toBeUndefined()
+  })
+
+  it('erro ao gerar o token mostra a mensagem do backend', async () => {
+    buscarMinhaConta.mockResolvedValue({ ...CONTA, perfis: ['perfil-administrador'], tokenAcessoHabilitado: true })
+    gerarTokenAcesso.mockRejectedValue(new Error('Falha ao gerar o token de acesso'))
+    const wrapper = await montar()
+
+    await wrapper.findAll('button').find((b) => b.text() === 'Gerar token').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('.alerta-erro').text()).toContain('Falha ao gerar o token de acesso')
   })
 
   it('falha ao carregar mostra o erro', async () => {
